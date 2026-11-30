@@ -12,7 +12,9 @@ class TrustProxies extends Middleware
      *
      * @var array<int, string>|string|null
      */
-    protected $proxies;
+    // En prod, le site n'est joignable qu'à travers Traefik puis nginx (réseau Docker interne) :
+    // on lit leur X-Forwarded-Proto pour générer des URLs en https.
+    protected $proxies = '*';
 
     /**
      * The headers that should be used to detect proxies.

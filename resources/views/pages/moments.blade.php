@@ -361,7 +361,7 @@
     {{-- ── Category overlay ── --}}
     <div class="moments-cat-overlay" id="moments-cat-overlay" role="dialog" aria-modal="true" aria-label="Choisir une catégorie">
         <video class="moments-cat-overlay__bg" autoplay muted loop playsinline preload="auto" aria-hidden="true">
-            <source src="{{ asset('momentoum/azer.mp4') }}" type="video/mp4">
+            <source src="{{ \App\Support\CloudinaryMoments::backgroundVideo() }}" type="video/mp4">
         </video>
         <div class="moments-cat-overlay__veil"></div>
 
@@ -409,17 +409,20 @@
                                 data-full="{{ $item['full'] }}"
                             >
                                 @if ($item['type'] === 'video')
+                                    {{-- src posé seulement quand la vidéo approche de l'écran (voir initVideoObservers) --}}
                                     <video
                                         class="moments-masonry__media"
-                                        src="{{ $item['src'] }}"
+                                        data-src="{{ $item['src'] }}"
                                         @if ($item['poster']) poster="{{ $item['poster'] }}" @endif
-                                        autoplay muted loop playsinline preload="metadata"
+                                        @if (! empty($item['width']) && ! empty($item['height'])) style="aspect-ratio: {{ $item['width'] }} / {{ $item['height'] }}" @endif
+                                        muted loop playsinline preload="none"
                                         aria-hidden="true"
                                     ></video>
                                 @else
                                     <img
                                         class="moments-masonry__media"
                                         src="{{ $item['src'] }}"
+                                        @if (! empty($item['width']) && ! empty($item['height'])) width="{{ $item['width'] }}" height="{{ $item['height'] }}" @endif
                                         alt="" loading="lazy" decoding="async"
                                     >
                                 @endif
@@ -478,8 +481,9 @@
                 var show = type === 'all' || (t === type && (cat === 'all' || c === cat));
                 item.classList.toggle('is-filtered-out', !show);
             });
-            document.querySelectorAll('.moments-masonry__item--video:not(.is-filtered-out) video').forEach(function (v) {
-                v.play().catch(function () {});
+            // Les vidéos visibles sont relancées par leur IntersectionObserver ; on coupe celles qui sont masquées
+            document.querySelectorAll('.moments-masonry__item--video.is-filtered-out video').forEach(function (v) {
+                v.pause();
             });
         }
 
@@ -577,18 +581,23 @@
         });
 
         /* ── Video observers ── */
+        var videoObserversReady = false;
         function initVideoObservers() {
+            if (videoObserversReady) return;
+            videoObserversReady = true;
             document.querySelectorAll('.moments-masonry__item--video video').forEach(function (video) {
                 var item = video.closest('.moments-masonry__item');
-                video.addEventListener('error', function () { if (item) item.style.display = 'none'; });
-                setTimeout(function () { if (video.readyState === 0 && item) item.style.display = 'none'; }, 3000);
-                var play = function () { if (!item.classList.contains('is-filtered-out')) video.play().catch(function () {}); };
-                play();
-                if ('IntersectionObserver' in window) {
-                    new IntersectionObserver(function (entries) {
-                        entries.forEach(function (e) { if (e.isIntersecting) play(); else video.pause(); });
-                    }, { threshold: 0.2 }).observe(video);
-                }
+                video.addEventListener('error', function () { if (item && video.getAttribute('src')) item.style.display = 'none'; });
+                // Ne télécharge la vidéo qu'à l'approche de l'écran, puis la met en pause en le quittant
+                var play = function () {
+                    if (item.classList.contains('is-filtered-out')) return;
+                    if (!video.getAttribute('src')) video.src = video.dataset.src;
+                    video.play().catch(function () {});
+                };
+                if (!('IntersectionObserver' in window)) { play(); return; }
+                new IntersectionObserver(function (entries) {
+                    entries.forEach(function (e) { if (e.isIntersecting) play(); else video.pause(); });
+                }, { rootMargin: '200px 0px', threshold: 0.01 }).observe(video);
             });
         }
     })();

@@ -51,8 +51,9 @@ class CloudinaryMomentsTest extends TestCase
         $this->assertSame('https://res.cloudinary.com/demo/image/upload/f_auto,q_auto,c_limit,w_800/abc%201', $items[0]['src']);
         $this->assertSame('video', $items[1]['type']);
         $this->assertSame('clip', $items[1]['category']);
-        $this->assertStringEndsWith('/video/upload/q_auto,c_limit,w_720/clip_2.mp4', $items[1]['src']);
-        $this->assertStringEndsWith('/video/upload/so_0,q_auto,c_limit,w_720/clip_2.jpg', $items[1]['poster']);
+        $this->assertStringEndsWith('/video/upload/q_auto,c_limit,w_480,du_6,ac_none/clip_2.mp4', $items[1]['src']);
+        $this->assertStringEndsWith('/video/upload/q_auto,c_limit,w_1280/clip_2.mp4', $items[1]['full']);
+        $this->assertStringEndsWith('/video/upload/so_0,f_auto,q_auto,c_limit,w_480/clip_2.jpg', $items[1]['poster']);
         $this->assertSame('uncategorized', $items[2]['category']);
     }
 

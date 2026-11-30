@@ -86,54 +86,57 @@ Route::get('/moments', function () {
         return null;
     };
 
-    // Photos racine (non catégorisées)
-    $photosDir = public_path('photos');
-    if (File::isDirectory($photosDir)) {
-        $media = $media->merge(
-            collect(File::files($photosDir))
-                ->map(fn ($f) => $mapFile($f, 'photos', 'uncategorized'))
-                ->filter()
-        );
-    }
+    // Médias gérés sur Cloudinary par le propriétaire du site (Photo/…, Video/…).
+    // Les fichiers du serveur ne servent que de secours (Cloudinary non configuré ou injoignable).
+    $media = collect(\App\Support\CloudinaryMoments::media());
 
-    // Sous-dossiers photo par catégorie
-    $photoSubcats = ['fashion-week', 'concert-festival', 'brand', 'portrait', 'soiree', 'shoot', 'personal-emotions'];
-    foreach ($photoSubcats as $cat) {
-        $dir = public_path('photos/' . $cat);
-        if (File::isDirectory($dir)) {
+    if ($media->isEmpty()) {
+        // Photos racine (non catégorisées)
+        $photosDir = public_path('photos');
+        if (File::isDirectory($photosDir)) {
             $media = $media->merge(
-                collect(File::files($dir))
-                    ->map(fn ($f) => $mapFile($f, 'photos/' . $cat, $cat))
+                collect(File::files($photosDir))
+                    ->map(fn ($f) => $mapFile($f, 'photos', 'uncategorized'))
                     ->filter()
             );
         }
-    }
 
-    // Vidéos racine (non catégorisées)
-    $videosDir = public_path('videos');
-    if (File::isDirectory($videosDir)) {
-        $media = $media->merge(
-            collect(File::files($videosDir))
-                ->map(fn ($f) => $mapFile($f, 'videos', 'uncategorized'))
-                ->filter()
-        );
-    }
+        // Sous-dossiers photo par catégorie
+        $photoSubcats = ['fashion-week', 'concert-festival', 'brand', 'portrait', 'soiree', 'shoot', 'personal-emotions'];
+        foreach ($photoSubcats as $cat) {
+            $dir = public_path('photos/' . $cat);
+            if (File::isDirectory($dir)) {
+                $media = $media->merge(
+                    collect(File::files($dir))
+                        ->map(fn ($f) => $mapFile($f, 'photos/' . $cat, $cat))
+                        ->filter()
+                );
+            }
+        }
 
-    // Sous-dossiers vidéo par catégorie
-    $videoSubcats = ['artist', 'clip', 'brand', 'interview', 'aftermovie', 'life'];
-    foreach ($videoSubcats as $cat) {
-        $dir = public_path('videos/' . $cat);
-        if (File::isDirectory($dir)) {
+        // Vidéos racine (non catégorisées)
+        $videosDir = public_path('videos');
+        if (File::isDirectory($videosDir)) {
             $media = $media->merge(
-                collect(File::files($dir))
-                    ->map(fn ($f) => $mapFile($f, 'videos/' . $cat, $cat))
+                collect(File::files($videosDir))
+                    ->map(fn ($f) => $mapFile($f, 'videos', 'uncategorized'))
                     ->filter()
             );
         }
-    }
 
-    // Médias déposés sur Cloudinary par le propriétaire du site (si configuré)
-    $media = $media->merge(\App\Support\CloudinaryMoments::media());
+        // Sous-dossiers vidéo par catégorie
+        $videoSubcats = ['artist', 'clip', 'brand', 'interview', 'aftermovie', 'life'];
+        foreach ($videoSubcats as $cat) {
+            $dir = public_path('videos/' . $cat);
+            if (File::isDirectory($dir)) {
+                $media = $media->merge(
+                    collect(File::files($dir))
+                        ->map(fn ($f) => $mapFile($f, 'videos/' . $cat, $cat))
+                        ->filter()
+                );
+            }
+        }
+    }
 
     // Sépare photos et vidéos, mélange chaque groupe
     $videos = $media->filter(fn ($m) => $m['type'] === 'video')->shuffle()->values();

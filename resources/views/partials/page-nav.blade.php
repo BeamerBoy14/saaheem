@@ -1,74 +1,91 @@
 {{-- Navigation flottante (remplace l'ancienne navbar) : Retour + Menu (le menu vit sur l'accueil) --}}
 <style>
+    /* Capsule en verre fumé (même esprit que les boutons ronds de l'accueil) : Retour | Menu */
     .page-nav {
         position: fixed;
         top: clamp(12px, 2.2vw, 22px);
         right: clamp(12px, 2.2vw, 22px);
         z-index: 400;
         display: flex;
-        gap: 8px;
-        font-family: 'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
-        -webkit-font-smoothing: antialiased;
+        align-items: center;
+        gap: 2px;
+        padding: 4px;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        border-radius: 999px;
+        background: rgba(12, 6, 10, 0.62);
+        backdrop-filter: blur(12px) saturate(1.4);
+        -webkit-backdrop-filter: blur(12px) saturate(1.4);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.08);
     }
     .page-nav__btn {
         display: inline-flex;
         align-items: center;
-        gap: 6px;
-        padding: 11px 18px;
+        justify-content: center;
+        gap: 8px;
+        height: 38px;
+        padding: 0 14px;
+        border: none;
         border-radius: 999px;
-        font-size: 13px;
-        font-weight: 500;
+        background: transparent;
+        color: #fff;
+        font-family: var(--font-retro, 'Press Start 2P', monospace);
+        font-size: 9px;
         line-height: 1;
-        letter-spacing: 0.16em;
+        letter-spacing: 0.12em;
         text-transform: uppercase;
         text-decoration: none;
+        -webkit-text-fill-color: #fff;
+        background-image: none;
         white-space: nowrap;
+        cursor: pointer;
         -webkit-tap-highlight-color: transparent;
         touch-action: manipulation;
-        transition: transform 0.2s, box-shadow 0.2s, background 0.2s;
+        transition: background 0.2s, color 0.2s;
     }
-    .page-nav__btn:hover { transform: translateY(-2px); }
-    .page-nav__btn--back {
-        background: var(--magenta, #e4007c); /* repli pour les pages hors layout */
-        color: #fff;
-        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    .page-nav__btn:hover,
+    .page-nav__btn:focus-visible { background: rgba(255, 255, 255, 0.1); outline: none; }
+    .page-nav__btn svg {
+        width: 16px;
+        height: 16px;
+        flex-shrink: 0;
     }
-    .page-nav__btn--back:hover { box-shadow: 0 12px 30px rgba(228, 0, 124, 0.4); }
-    .page-nav__btn--menu {
-        background: rgba(15, 8, 12, 0.72);
-        color: #fff;
-        border: 1px solid rgba(255, 255, 255, 0.18);
-        backdrop-filter: blur(8px);
-        -webkit-backdrop-filter: blur(8px);
+    .page-nav__btn--back svg { color: var(--magenta, #e4007c); }
+    .page-nav__btn--menu[aria-expanded="true"] { background: var(--magenta, #e4007c); }
+    .page-nav__sep {
+        width: 1px;
+        height: 18px;
+        background: rgba(255, 255, 255, 0.16);
     }
-    .page-nav__btn--menu:hover,
-    .page-nav__btn--menu[aria-expanded="true"] { background: rgba(15, 8, 12, 0.92); }
-    .page-nav__btn--menu {
-        border-style: solid;
-        font-family: inherit;
-        cursor: pointer;
-    }
+    /* Burger qui se change en croix */
     .page-nav__burger {
         display: inline-flex;
         flex-direction: column;
-        gap: 3px;
+        justify-content: center;
+        gap: 4px;
+        width: 16px;
+        height: 16px;
     }
     .page-nav__burger span {
         display: block;
-        width: 12px;
-        height: 1.5px;
+        height: 2px;
         background: currentColor;
         transition: transform 0.25s, opacity 0.25s;
     }
-    .page-nav__btn--menu[aria-expanded="true"] .page-nav__burger span:nth-child(1) { transform: translateY(4.5px) rotate(45deg); }
+    .page-nav__btn--menu[aria-expanded="true"] .page-nav__burger span:nth-child(1) { transform: translateY(6px) rotate(45deg); }
     .page-nav__btn--menu[aria-expanded="true"] .page-nav__burger span:nth-child(2) { opacity: 0; }
-    .page-nav__btn--menu[aria-expanded="true"] .page-nav__burger span:nth-child(3) { transform: translateY(-4.5px) rotate(-45deg); }
+    .page-nav__btn--menu[aria-expanded="true"] .page-nav__burger span:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
+    /* Téléphone : icônes seules dans des boutons ronds */
+    @media (max-width: 640px) {
+        .page-nav__label { display: none; }
+        .page-nav__btn { width: 40px; height: 40px; padding: 0; }
+        .page-nav__btn svg, .page-nav__burger { width: 18px; height: 18px; }
+    }
 
     /* ── Panneau du menu (liens gris du menu d'accueil) ── */
     .page-nav__panel {
         position: absolute;
         top: calc(100% + 10px);
-        right: 0;
+        right: -1px;
         min-width: 240px;
         margin: 0;
         padding: 10px;
@@ -130,11 +147,15 @@
 @endphp
 
 <nav class="page-nav" aria-label="{{ __('site.nav.main') }}">
-    <a class="page-nav__btn page-nav__btn--back" id="page-nav-back" href="{{ route('home') }}">&larr; {{ __('site.nav.back') }}</a>
+    <a class="page-nav__btn page-nav__btn--back" id="page-nav-back" href="{{ route('home') }}" aria-label="{{ __('site.nav.back') }}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+        <span class="page-nav__label">{{ __('site.nav.back') }}</span>
+    </a>
+    <span class="page-nav__sep" aria-hidden="true"></span>
     <button type="button" class="page-nav__btn page-nav__btn--menu" id="page-nav-menu"
-        aria-expanded="false" aria-controls="page-nav-panel">
+        aria-expanded="false" aria-controls="page-nav-panel" aria-label="{{ __('site.nav.menu') }}">
         <span class="page-nav__burger" aria-hidden="true"><span></span><span></span><span></span></span>
-        {{ __('site.nav.menu') }}
+        <span class="page-nav__label">{{ __('site.nav.menu') }}</span>
     </button>
     <ul class="page-nav__panel" id="page-nav-panel">
         @foreach ($menuLinks as $link)

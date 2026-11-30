@@ -246,6 +246,85 @@
             color: rgba(0, 0, 0, 0.6);
         }
         .ab-split--rev .ab-split__media { order: 2; }
+
+        /* Bloc vidéo YouTube : lecture auto, sans le son, en boucle, recadrée pour remplir le bloc.
+           Le lecteur ne se charge qu'à l'approche du bloc ; la vignette s'affiche en attendant. */
+        .ab-split__media--video {
+            background: #000;
+            container-type: size;
+        }
+        .ab-split__media--video iframe {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            /* Recadrage « cover » d'une vidéo 16:9 dans le bloc */
+            width: max(100cqw, 177.78cqh);
+            height: max(100cqh, 56.25cqw);
+            border: 0;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.6s ease;
+        }
+        .ab-split__media--video iframe.is-ready { opacity: 1; }
+        /* Secours si YouTube refuse la lecture sur le site : vignette + lien vers YouTube */
+        .ab-yt-link {
+            position: absolute;
+            inset: 0;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            color: #fff;
+            text-decoration: none;
+            font-family: 'DM Sans', system-ui, sans-serif;
+            font-size: 14px;
+            font-weight: 500;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            background: rgba(0, 0, 0, 0.25);
+            transition: background 0.3s;
+        }
+        .ab-yt-link:hover { background: rgba(0, 0, 0, 0.1); }
+        .ab-yt-link svg {
+            width: 76px;
+            height: 76px;
+            padding: 20px 18px 20px 24px;
+            border-radius: 50%;
+            background: var(--magenta);
+            box-shadow: 0 0 0 10px rgba(228, 0, 124, 0.25), 0 14px 40px rgba(0, 0, 0, 0.45);
+        }
+        .ab-yt-sound {
+            position: absolute;
+            right: 16px;
+            bottom: 16px;
+            z-index: 2;
+            display: grid;
+            place-items: center;
+            width: 44px;
+            height: 44px;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            border-radius: 50%;
+            background: rgba(12, 6, 10, 0.6);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            color: #fff;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .ab-yt-sound:hover { background: rgba(12, 6, 10, 0.85); }
+        .ab-yt-sound[aria-pressed="true"] { background: var(--magenta); border-color: var(--magenta); }
+        .ab-yt-sound svg { width: 20px; height: 20px; }
+        .ab-yt-sound .icon-on { display: none; }
+        .ab-yt-sound[aria-pressed="true"] .icon-on { display: block; }
+        .ab-yt-sound[aria-pressed="true"] .icon-off { display: none; }
+        .ab-yt-sound:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
+        @media (max-width: 760px) {
+            /* Sur mobile, cadre au format de la vidéo */
+            .ab-split__media.ab-split__media--video { aspect-ratio: 16 / 9; }
+        }
         .ab-split--rev .ab-split__copy { text-align: right; align-items: flex-end; }
         @media (max-width: 760px) {
             .ab-split { grid-template-columns: 1fr; min-height: 0; }
@@ -454,8 +533,13 @@
         </section>
 
         <section class="ab-split">
-            <div class="ab-split__media">
-                <img src="{{ asset('saaheem/1.3.jpg') }}" alt="Saaheem" loading="lazy">
+            {{-- DJ set YouTube en lecture auto sans le son (vignette en attendant le lecteur) --}}
+            <div class="ab-split__media ab-split__media--video" data-yt="s58FwUQhTiE">
+                <img src="https://i.ytimg.com/vi/s58FwUQhTiE/maxresdefault.jpg" alt="Saaheem - DJ set W!H Radio" loading="lazy">
+                <button type="button" class="ab-yt-sound" aria-pressed="false" aria-label="Activer le son">
+                    <svg class="icon-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="m23 9-6 6M17 9l6 6"/></svg>
+                    <svg class="icon-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>
+                </button>
             </div>
             <div class="ab-split__copy ab-reveal">
                 <span class="ab-split__num">03</span>
@@ -471,7 +555,7 @@
                 <p class="ab-full__kicker">Founder</p>
                 <h2 class="ab-full__title">Stay weird.</h2>
                 <p class="ab-full__text">A creative universe built around music, image, people and self-expression.</p>
-                <a class="ab-btn" href="{{ route('stay-weird') }}">Stay weird &rarr;</a>
+                <a class="ab-btn" href="https://stayweird-fr.myshopify.com/" target="_blank" rel="noopener">Stay weird &rarr;</a>
             </div>
         </section>
 
@@ -490,6 +574,7 @@
                         <li><a href="https://youtube.com/@yungxboy?si=-au8fue6uFA_d6zf" target="_blank" rel="noopener">YouTube</a></li>
                         <li><a href="https://on.soundcloud.com/aXUMABrPf4hNvEGhhr" target="_blank" rel="noopener">SoundCloud</a></li>
                         <li><a href="https://www.instagram.com/saaheem__" target="_blank" rel="noopener">Instagram</a></li>
+                        <li><a href="https://www.instagram.com/avantgarde_studios" target="_blank" rel="noopener">Studio</a></li>
                         <li><a href="#" data-blog-gate>Blog</a></li>
                         <li><a href="{{ route('contact') }}">Contact</a></li>
                     </ul>
@@ -505,6 +590,78 @@
 @push('scripts')
 <script>
 (function () {
+    /* ── Vidéo YouTube : lecture auto sans le son, chargée à l'approche du bloc ── */
+    document.querySelectorAll('.ab-split__media--video').forEach(function (box) {
+        var id = box.dataset.yt;
+        var frame = null;
+        var soundBtn = box.querySelector('.ab-yt-sound');
+
+        function send(func) {
+            if (frame) frame.contentWindow.postMessage(JSON.stringify({ event: 'command', func: func, args: [] }), '*');
+        }
+        function load() {
+            if (frame) return;
+            frame = document.createElement('iframe');
+            frame.src = 'https://www.youtube-nocookie.com/embed/' + id
+                + '?autoplay=1&mute=1&loop=1&playlist=' + id
+                + '&controls=0&rel=0&playsinline=1&modestbranding=1&enablejsapi=1';
+            frame.title = 'Saaheem - DJ set W!H Radio';
+            frame.allow = 'autoplay; encrypted-media; picture-in-picture';
+            frame.tabIndex = -1;
+            frame.addEventListener('load', function () {
+                // S'abonne aux événements du lecteur (lecture, erreur)
+                frame.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: id }), '*');
+            });
+            box.insertBefore(frame, soundBtn);
+        }
+
+        // Le lecteur signale quand il joue (on masque alors la vignette) ou s'il refuse la vidéo
+        // (lecture désactivée hors de YouTube, souvent pour des droits musicaux) : on garde la vignette
+        // et le bloc ouvre la vidéo sur YouTube.
+        window.addEventListener('message', function (e) {
+            if (!frame || e.source !== frame.contentWindow) return;
+            var data;
+            try { data = JSON.parse(e.data); } catch (err) { return; }
+            if (data.event === 'onError') {
+                fallback();
+            } else if (data.event === 'infoDelivery' && data.info && data.info.playerState === 1) {
+                frame.classList.add('is-ready');
+            } else if (data.event === 'onStateChange' && data.info === 1) {
+                frame.classList.add('is-ready');
+            }
+        });
+        function fallback() {
+            if (frame) { frame.remove(); frame = null; }
+            soundBtn.remove();
+            box.classList.add('is-link');
+            var link = document.createElement('a');
+            link.className = 'ab-yt-link';
+            link.href = 'https://www.youtube.com/watch?v=' + id;
+            link.target = '_blank';
+            link.rel = 'noopener';
+            link.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>'
+                + '<span>Voir sur YouTube</span>';
+            box.appendChild(link);
+        }
+
+        if ('IntersectionObserver' in window) {
+            var io = new IntersectionObserver(function (entries) {
+                if (entries[0].isIntersecting) { load(); io.disconnect(); }
+            }, { rootMargin: '300px 0px' });
+            io.observe(box);
+        } else {
+            load();
+        }
+
+        soundBtn.addEventListener('click', function () {
+            var on = soundBtn.getAttribute('aria-pressed') !== 'true';
+            send(on ? 'unMute' : 'mute');
+            if (on) send('playVideo');
+            soundBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+            soundBtn.setAttribute('aria-label', on ? 'Couper le son' : 'Activer le son');
+        });
+    });
+
     /* ── Apparition des blocs au scroll ── */
     var items = document.querySelectorAll('.ab-reveal');
     if (!('IntersectionObserver' in window)) {

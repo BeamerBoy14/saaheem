@@ -60,21 +60,11 @@
             background: linear-gradient(180deg, rgba(0,0,0,.35) 0%, rgba(26,10,20,.5) 50%, rgba(0,0,0,.55) 100%);
             pointer-events: none;
         }
-        .hero__brand {
-            position: absolute;
-            z-index: 2;
-            top: clamp(5rem, 18vh, 9rem);
-            left: 0;
-            right: 0;
-            text-align: center;
-            pointer-events: none;
-        }
         .hero__content {
             position: relative;
             z-index: 2;
             text-align: center;
             padding: 0 1rem;
-            --hero-seq-step: 0.38s;
         }
         .hero__top {
             position: absolute;
@@ -172,12 +162,38 @@
             margin-top: 0;
             cursor: pointer;
             font-family: var(--font-retro);
-            font-size: clamp(1.4rem, 5vw, 3.5rem);
-            letter-spacing: 0.08em;
+            font-size: clamp(2.1rem, 7.5vw, 5.25rem);
+            letter-spacing: 0.14em;
             text-transform: uppercase;
             background: none;
             border: none;
             box-shadow: none;
+            color: transparent;
+            display: inline-flex;
+            align-items: center;
+            width: auto;
+            perspective: 700px;
+            animation: letsgo-neon 1.8s ease-in-out infinite;
+            padding: 0.5rem 0;
+            line-height: 1.15;
+            word-break: break-word;
+        }
+
+        /* Let's go en volume : face avant + tranches empilées en profondeur + face arrière lisible,
+           le tout tourne lentement sur 360° */
+        .letsgo-3d {
+            --depth: 0.8em;
+            display: inline-grid;
+            transform-style: preserve-3d;
+            /* L'étirement (scaleX 1.25) ne compte pas dans la mise en page : marge pour les flèches */
+            margin-inline: 1.4em;
+            animation: letsgo-spin 10s linear infinite;
+        }
+        .letsgo-3d > span {
+            grid-area: 1 / 1;
+            white-space: nowrap;
+        }
+        .letsgo-3d__face {
             background-image: linear-gradient(
                 175deg,
                 #ffffff 0%,
@@ -193,12 +209,39 @@
             background-clip: text;
             -webkit-text-fill-color: transparent;
             color: transparent;
-            display: inline-block;
-            width: auto;
-            animation: letsgo-neon 1.8s ease-in-out infinite;
-            padding: 0.5rem 0;
-            line-height: 1.15;
-            word-break: break-word;
+            backface-visibility: hidden;
+        }
+        /* Deux moitiés : l'avant (face + tranches) ne se voit que de devant, l'arrière que de dos,
+           pour garder l'épaisseur des deux côtés sans texte en miroir */
+        .letsgo-3d__face--front { transform: translateZ(0.01em); }
+        .letsgo-3d__face--back  { transform: translateZ(calc(var(--depth) * -1)) rotateY(180deg); }
+        .letsgo-3d__layer {
+            /* Tranches de plus en plus sombres vers le cœur */
+            color: hsl(326, 100%, calc(52% - var(--z) * 2.5%));
+            -webkit-text-fill-color: hsl(326, 100%, calc(52% - var(--z) * 2.5%));
+            backface-visibility: hidden;
+            transform: translateZ(calc(var(--z) * -0.035em));
+        }
+        .letsgo-3d__layer--back {
+            transform: translateZ(calc(var(--depth) * -1 + var(--z) * 0.035em)) rotateY(180deg);
+        }
+        .letsgo-sr {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip: rect(0 0 0 0);
+            white-space: nowrap;
+        }
+        @keyframes letsgo-spin {
+            from { transform: rotateY(0deg) scaleX(1.25); }
+            to   { transform: rotateY(360deg) scaleX(1.25); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .letsgo-3d { animation: none; transform: scaleX(1.25); }
+        }
+        @media (max-width: 520px) {
+            .btn-letsgo { font-size: 6vw; letter-spacing: 0.1em; }
         }
         @keyframes letsgo-neon {
             0%, 100% {
@@ -216,41 +259,63 @@
                     drop-shadow(0 0 35px rgba(228,0,124,0.15));
             }
         }
-        .btn-letsgo::before { content: '▶'; font-size: 2rem; color: var(--magenta); -webkit-text-fill-color: var(--magenta); background-image: none; margin-right: 0.5rem; }
-        .btn-letsgo::after  { content: '◀'; font-size: 2rem; color: var(--magenta); -webkit-text-fill-color: var(--magenta); background-image: none; margin-left: 0.5rem; }
+        .btn-letsgo::before { content: '▶'; font-size: 0.75em; color: var(--magenta); -webkit-text-fill-color: var(--magenta); background-image: none; margin-right: 0.6em; }
+        .btn-letsgo::after  { content: '◀'; font-size: 0.75em; color: var(--magenta); -webkit-text-fill-color: var(--magenta); background-image: none; margin-left: 0.6em; }
 
-        /* ── Shatter animation ── */
-        @keyframes brand-crack {
-            0%   { transform: translate(0,0) rotate(0deg); }
-            15%  { transform: translate(-5px, 3px) rotate(-2deg); }
-            30%  { transform: translate(5px, -4px) rotate(2deg); }
-            45%  { transform: translate(-4px, -3px) rotate(-1.5deg); }
-            60%  { transform: translate(4px, 4px) rotate(1.5deg); }
-            80%  { transform: translate(-2px, 2px) rotate(-0.5deg); }
-            100% { transform: translate(0,0) rotate(0deg); }
+        /* ── Transition Let's go → menu ── */
+        /* 1. Le bouton fonce vers l'écran */
+        .btn-letsgo.is-leaving {
+            animation: letsgo-out 0.45s cubic-bezier(.5, 0, .9, .5) forwards;
+            pointer-events: none;
         }
-        @keyframes fly-s { 0%{transform:translate(0,0)rotate(0deg)scale(1);opacity:1} 100%{transform:translate(-480px,-320px)rotate(-220deg)scale(0);opacity:0} }
-        @keyframes fly-t { 0%{transform:translate(0,0)rotate(0deg)scale(1);opacity:1} 100%{transform:translate(-80px,-420px)rotate(60deg)scale(0);opacity:0} }
-        @keyframes fly-a { 0%{transform:translate(0,0)rotate(0deg)scale(1);opacity:1} 100%{transform:translate(180px,-380px)rotate(-80deg)scale(0);opacity:0} }
-        @keyframes fly-y { 0%{transform:translate(0,0)rotate(0deg)scale(1);opacity:1} 100%{transform:translate(450px,-180px)rotate(140deg)scale(0);opacity:0} }
-        @keyframes fly-w { 0%{transform:translate(0,0)rotate(var(--r,0deg))scale(1);opacity:1} 100%{transform:translate(-400px,280px)rotate(-180deg)scale(0);opacity:0} }
-        @keyframes fly-e { 0%{transform:translate(0,0)rotate(var(--r,0deg))scale(1);opacity:1} 100%{transform:translate(-120px,400px)rotate(100deg)scale(0);opacity:0} }
-        @keyframes fly-i { 0%{transform:translate(0,0)rotate(var(--r,0deg))scale(1);opacity:1} 100%{transform:translate(60px,420px)rotate(-130deg)scale(0);opacity:0} }
-        @keyframes fly-r { 0%{transform:translate(0,0)rotate(var(--r,0deg))scale(1);opacity:1} 100%{transform:translate(350px,300px)rotate(160deg)scale(0);opacity:0} }
-        @keyframes fly-d { 0%{transform:translate(0,0)rotate(var(--r,0deg))scale(1);opacity:1} 100%{transform:translate(480px,150px)rotate(-90deg)scale(0);opacity:0} }
+        @keyframes letsgo-out {
+            from { transform: scale(1); opacity: 1; filter: blur(0); }
+            to   { transform: scale(2.6); opacity: 0; filter: blur(8px); }
+        }
+        /* 2. Flash « allumage de télé » : une ligne qui s'ouvre puis s'éteint */
+        .hero-flash {
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: 50%;
+            height: 100%;
+            z-index: 4;
+            pointer-events: none;
+            background:
+                linear-gradient(180deg, transparent 0%, rgba(228, 0, 124, 0.55) 46%, #fff 50%, rgba(228, 0, 124, 0.55) 54%, transparent 100%);
+            mix-blend-mode: screen;
+            transform: translateY(-50%) scaleY(0.004);
+            animation: hero-flash 0.6s cubic-bezier(.2, .8, .2, 1) forwards;
+        }
+        @keyframes hero-flash {
+            0%   { transform: translateY(-50%) scaleY(0.004) scaleX(0.2); opacity: 1; }
+            35%  { transform: translateY(-50%) scaleY(0.004) scaleX(1); opacity: 1; }
+            65%  { transform: translateY(-50%) scaleY(1); opacity: 0.7; }
+            100% { transform: translateY(-50%) scaleY(1); opacity: 0; }
+        }
+        /* 3. Les liens du menu arrivent un par un avec un petit glitch */
+        .hero-nav.is-revealed .gms__list > li {
+            animation: gms-in 0.45s cubic-bezier(.2, .8, .2, 1) both;
+        }
+        .hero-nav.is-revealed .gms__list > li:nth-child(1) { animation-delay: 0.05s; }
+        .hero-nav.is-revealed .gms__list > li:nth-child(2) { animation-delay: 0.12s; }
+        .hero-nav.is-revealed .gms__list > li:nth-child(3) { animation-delay: 0.19s; }
+        .hero-nav.is-revealed .gms__list > li:nth-child(4) { animation-delay: 0.26s; }
+        .hero-nav.is-revealed .gms__list > li:nth-child(5) { animation-delay: 0.33s; }
+        .hero-nav.is-revealed .gms__list > li:nth-child(6) { animation-delay: 0.40s; }
+        .hero-nav.is-revealed .gms__list > li:nth-child(7) { animation-delay: 0.47s; }
+        .hero-nav.is-revealed .gms__list > li:nth-child(8) { animation-delay: 0.54s; }
+        @keyframes gms-in {
+            0%   { opacity: 0; transform: translateX(-28px) skewX(-14deg); filter: blur(3px); }
+            55%  { opacity: 1; transform: translateX(5px) skewX(5deg); filter: blur(0); text-shadow: 3px 0 #00e5ff, -3px 0 var(--magenta); }
+            75%  { transform: translateX(-2px) skewX(-2deg); }
+            100% { opacity: 1; transform: none; filter: none; text-shadow: none; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .btn-letsgo.is-leaving, .hero-flash, .hero-nav.is-revealed .gms__list > li { animation: none; }
+            .hero-flash { display: none; }
+        }
 
-        .hero__brand.is-shattering { animation: brand-crack 0.18s ease-in-out; }
-
-        .hero__brand.is-shattering .hero-stay .char:nth-child(1) { animation: fly-s 0.52s cubic-bezier(0.4,0,1,0.8) 0.16s both; }
-        .hero__brand.is-shattering .hero-stay .char:nth-child(2) { animation: fly-t 0.48s cubic-bezier(0.4,0,1,0.8) 0.12s both; }
-        .hero__brand.is-shattering .hero-stay .char:nth-child(3) { animation: fly-a 0.55s cubic-bezier(0.4,0,1,0.8) 0.19s both; }
-        .hero__brand.is-shattering .hero-stay .char:nth-child(4) { animation: fly-y 0.5s cubic-bezier(0.4,0,1,0.8) 0.14s both; }
-
-        .hero__brand.is-shattering .hero-weird__tile:nth-child(1) { animation: fly-w 0.54s cubic-bezier(0.4,0,1,0.8) 0.1s both; }
-        .hero__brand.is-shattering .hero-weird__tile:nth-child(2) { animation: fly-e 0.5s cubic-bezier(0.4,0,1,0.8) 0.2s both; }
-        .hero__brand.is-shattering .hero-weird__tile:nth-child(3) { animation: fly-i 0.46s cubic-bezier(0.4,0,1,0.8) 0.08s both; }
-        .hero__brand.is-shattering .hero-weird__tile:nth-child(4) { animation: fly-r 0.58s cubic-bezier(0.4,0,1,0.8) 0.22s both; }
-        .hero__brand.is-shattering .hero-weird__tile:nth-child(5) { animation: fly-d 0.51s cubic-bezier(0.4,0,1,0.8) 0.15s both; }
         .btn-letsgo.is-dismissed {
             opacity: 0;
             visibility: hidden;
@@ -323,122 +388,7 @@
         @media (max-width: 520px) {
             .hero__top-actions .hero-socials { display: none; }
             .hero-text-link { font-size: 0.85rem; }
-            .hero-stay { font-size: clamp(1.6rem, 9vw, 3.5rem); }
-            .hero-weird__letter { font-size: clamp(1.1rem, 5.5vw, 2.2rem); }
             .gms__display { margin-bottom: 50rem; }
-        }
-        @keyframes hero-seq-up-stay {
-            0%, 2% { transform: translate3d(0, 0, 0) rotate(0deg); }
-            11% { transform: translate3d(0, -12px, 0) rotate(0.4deg); }
-            22%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
-        }
-        @keyframes hero-seq-down-stay {
-            0%, 2% { transform: translate3d(0, 0, 0) rotate(0deg); }
-            11% { transform: translate3d(0, 10px, 0) rotate(-0.4deg); }
-            22%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
-        }
-        @keyframes hero-seq-up-weird {
-            0%, 2% { transform: translate3d(0, 0, 0) rotate(var(--r, 0deg)); }
-            11% { transform: translate3d(0, -13px, 0) rotate(var(--r, 0deg)); }
-            22%, 100% { transform: translate3d(0, 0, 0) rotate(var(--r, 0deg)); }
-        }
-        @keyframes hero-seq-down-weird {
-            0%, 2% { transform: translate3d(0, 0, 0) rotate(var(--r, 0deg)); }
-            11% { transform: translate3d(0, 11px, 0) rotate(var(--r, 0deg)); }
-            22%, 100% { transform: translate3d(0, 0, 0) rotate(var(--r, 0deg)); }
-        }
-        .hero-stay {
-            font-family: var(--font-retro);
-            font-size: clamp(2.4rem, 11vw, 6rem);
-            line-height: 1.2;
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: center;
-            align-items: baseline;
-            gap: 0.2em 0.08em;
-            filter: drop-shadow(0 3px 12px rgba(0, 0, 0, 0.45));
-        }
-        .hero-stay .char {
-            position: relative;
-            display: inline-block;
-            background-image: var(--retro-fire);
-            -webkit-background-clip: text;
-            background-clip: text;
-            -webkit-text-fill-color: transparent;
-            color: transparent;
-            animation-timing-function: ease-in-out;
-            animation-iteration-count: infinite;
-            animation-duration: calc(4 * var(--hero-seq-step));
-        }
-        .hero-stay .char:nth-child(odd) {
-            animation-name: hero-seq-up-stay;
-        }
-        .hero-stay .char:nth-child(even) {
-            animation-name: hero-seq-down-stay;
-        }
-        .hero-stay .char:nth-child(1) { animation-delay: 0s; }
-        .hero-stay .char:nth-child(2) { animation-delay: var(--hero-seq-step); }
-        .hero-stay .char:nth-child(3) { animation-delay: calc(2 * var(--hero-seq-step)); }
-        .hero-stay .char:nth-child(4) { animation-delay: calc(3 * var(--hero-seq-step)); }
-        .hero-stay .char--block::after {
-            content: "";
-            position: absolute;
-            left: -0.08em;
-            right: -0.08em;
-            bottom: 0.12em;
-            height: 0.55em;
-            background: var(--magenta);
-            z-index: -1;
-        }
-        .hero-weird {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: center;
-            gap: 0.2rem 0.35rem;
-            margin-top: 0.35rem;
-        }
-        .hero-weird__tile {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            min-width: 1.2em;
-            min-height: 1.2em;
-            padding: 0.16em 0.26em;
-            background: var(--white);
-            border-radius: 3px;
-            box-shadow: 0 2px 0 rgba(0, 0, 0, 0.15);
-            transform: rotate(var(--r, 0deg));
-            animation-timing-function: ease-in-out;
-            animation-iteration-count: infinite;
-            animation-duration: calc(5 * var(--hero-seq-step));
-        }
-        .hero-weird__letter {
-            display: block;
-            font-family: var(--font-retro);
-            font-size: clamp(1.5rem, 6.5vw, 3.4rem);
-            line-height: 1;
-            background-image: var(--retro-fire);
-            -webkit-background-clip: text;
-            background-clip: text;
-            -webkit-text-fill-color: transparent;
-            color: transparent;
-        }
-        .hero-weird__tile:nth-child(odd) {
-            animation-name: hero-seq-up-weird;
-        }
-        .hero-weird__tile:nth-child(even) {
-            animation-name: hero-seq-down-weird;
-        }
-        .hero-weird__tile:nth-child(1) { --r: -4deg; animation-delay: 0s; }
-        .hero-weird__tile:nth-child(2) { --r: 3deg; animation-delay: var(--hero-seq-step); }
-        .hero-weird__tile:nth-child(3) { --r: -2deg; animation-delay: calc(2 * var(--hero-seq-step)); }
-        .hero-weird__tile:nth-child(4) { --r: 5deg; animation-delay: calc(3 * var(--hero-seq-step)); }
-        .hero-weird__tile:nth-child(5) { --r: -3deg; animation-delay: calc(4 * var(--hero-seq-step)); }
-        @media (prefers-reduced-motion: reduce) {
-            .hero-stay .char,
-            .hero-weird__tile {
-                animation: none;
-            }
         }
         .hero-video-badge {
             position: absolute;
@@ -706,20 +656,19 @@
                 </div>
             </div>
         </div>
-        <div class="hero__brand">
-            <div class="hero-stay" aria-hidden="true">
-                <span class="char">S</span><span class="char char--block">T</span><span class="char char--block">A</span><span class="char">Y</span>
-            </div>
-            <div class="hero-weird" aria-label="WEIRD">
-                <span class="hero-weird__tile"><span class="hero-weird__letter">W</span></span>
-                <span class="hero-weird__tile"><span class="hero-weird__letter">E</span></span>
-                <span class="hero-weird__tile"><span class="hero-weird__letter">I</span></span>
-                <span class="hero-weird__tile"><span class="hero-weird__letter">R</span></span>
-                <span class="hero-weird__tile"><span class="hero-weird__letter">D</span></span>
-            </div>
-        </div>
         <div class="hero__content">
-            <button type="button" class="btn-letsgo" id="btn-letsgo" aria-expanded="false" aria-controls="hero-nav">{{ __('site.home.lets_go') }}</button>
+            @php $letsGo = __('site.home.lets_go'); @endphp
+            <button type="button" class="btn-letsgo" id="btn-letsgo" aria-expanded="false" aria-controls="hero-nav">
+                <span class="letsgo-3d" aria-hidden="true">
+                    @for ($z = 11; $z >= 1; $z--)
+                        <span class="letsgo-3d__layer" style="--z: {{ $z }}">{{ $letsGo }}</span>
+                        <span class="letsgo-3d__layer letsgo-3d__layer--back" style="--z: {{ $z }}">{{ $letsGo }}</span>
+                    @endfor
+                    <span class="letsgo-3d__face letsgo-3d__face--back">{{ $letsGo }}</span>
+                    <span class="letsgo-3d__face letsgo-3d__face--front">{{ $letsGo }}</span>
+                </span>
+                <span class="letsgo-sr">{{ $letsGo }}</span>
+            </button>
             <nav class="hero-nav" id="hero-nav" aria-label="{{ __('site.nav.main') }}" aria-hidden="true">
                 <div class="gms">
                     <div class="gms__display">
@@ -732,8 +681,9 @@
                         <li><a class="gms__item gms__item--blue" href="https://stayweird-fr.myshopify.com/blogs/dvd" data-label="Interview" target="_blank" rel="noopener">Interview</a></li>
                         <li><a class="gms__item" href="{{ route('management') }}" data-label="Management">Management</a></li>
                         <li><a class="gms__item" href="https://youtube.com/@yungxboy?si=-au8fue6uFA_d6zf" data-label="YouTube" target="_blank" rel="noopener">YouTube</a></li>
-                        {{-- Mersh : boutique Stay Weird sur Shopify --}}
-                        <li><a class="gms__item gms__item--blue" href="https://stayweird-fr.myshopify.com/collections/all" data-label="Mersh" target="_blank" rel="noopener">Mersh</a></li>
+                        {{-- Merch : boutique Stay Weird sur Shopify --}}
+                        <li><a class="gms__item gms__item--blue" href="https://stayweird-fr.myshopify.com/collections/all" data-label="Merch" target="_blank" rel="noopener">Merch</a></li>
+                        <li><a class="gms__item" href="{{ route('contact') }}" data-label="{{ __('site.nav.contact') }}">{{ __('site.nav.contact') }}</a></li>
                     </ul>
                 </div>
             </nav>
@@ -799,15 +749,18 @@
 
             var letsgo  = document.getElementById('btn-letsgo');
             var heroNav = document.getElementById('hero-nav');
-            var brand   = document.querySelector('.hero__brand');
             if (letsgo && heroNav) {
                 letsgo.addEventListener('click', function () {
-                    letsgo.classList.add('is-dismissed');
+                    letsgo.classList.add('is-leaving');
                     letsgo.setAttribute('aria-expanded', 'true');
-                    if (brand) brand.classList.add('is-shattering');
+                    var flash = document.createElement('div');
+                    flash.className = 'hero-flash';
+                    flash.setAttribute('aria-hidden', 'true');
+                    document.getElementById('accueil').appendChild(flash);
+                    flash.addEventListener('animationend', function () { flash.remove(); });
                     window.setTimeout(function () {
+                        letsgo.classList.add('is-dismissed');
                         letsgo.hidden = true;
-                        if (brand) brand.hidden = true;
                         heroNav.classList.add('is-visible');
                         requestAnimationFrame(function () {
                             requestAnimationFrame(function () {
@@ -815,7 +768,7 @@
                                 heroNav.setAttribute('aria-hidden', 'false');
                             });
                         });
-                    }, 750);
+                    }, 450);
                 });
             }
         })();

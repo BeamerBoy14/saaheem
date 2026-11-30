@@ -53,7 +53,7 @@ Two locales: `fr` (default) and `en`. Locale is stored in the session and applie
 - `public/photos/` — images shown on the **About** page (step images) and the **Moments** gallery
 - `public/videos/` — video files shown in the **Moments** gallery; `bk.mp4` is reserved as a background video and is excluded from the gallery
 - Media is discovered at request time via `Illuminate\Support\Facades\File`; no database or manifest
-- The Moments gallery also pulls media from Cloudinary (`App\Support\CloudinaryMoments`, root folders `Photo` and `Video` with optional `<category>` subfolders, cached 10 min) when `CLOUDINARY_*` env vars are set, so the site owner can add content without touching the project. Setup and owner guide: [docs/cloudinary.md](docs/cloudinary.md)
+- The Moments gallery shows **only** Cloudinary media (`App\Support\CloudinaryMoments`, root folders `Photo` and `Video` with optional `<category>` subfolders, cached 10 min), so the site owner can add content without touching the project. If Cloudinary is unset or unreachable the page shows an "Oops" error; `public/photos` / `public/videos` are not used there. Setup and owner guide: [docs/cloudinary.md](docs/cloudinary.md)
 
 ### CSS / JS
 Vanilla CSS embedded inline in Blade templates and in the layout. `resources/css/app.css` and `resources/js/app.js` are Vite entry points but hold minimal code — most styling is in the Blade files themselves. No JS framework.

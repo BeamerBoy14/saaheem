@@ -26,12 +26,13 @@ class CloudinaryMoments
     }
 
     /**
-     * @return array<int, array{type: string, category: string, src: string, full: string, poster: ?string, width: ?int, height: ?int}>
+     * @return array<int, array{type: string, category: string, src: string, full: string, poster: ?string, width: ?int, height: ?int}>|null
+     *         null si Cloudinary n'est pas configuré ou n'a pas répondu
      */
-    public static function media(): array
+    public static function media(): ?array
     {
         if (! self::enabled()) {
-            return [];
+            return null;
         }
 
         // En cas d'échec de l'API, null n'est pas gardé en cache : nouvel essai à la visite suivante
@@ -39,7 +40,11 @@ class CloudinaryMoments
             return self::fetch();
         });
 
-        return collect($resources ?? [])
+        if ($resources === null) {
+            return null;
+        }
+
+        return collect($resources)
             ->map(fn (array $r) => self::toItem($r))
             ->filter()
             ->values()
@@ -57,6 +62,7 @@ class CloudinaryMoments
 
     /**
      * Liste brute des fichiers des dossiers racine (et sous-dossiers), via la Search API.
+     * [] si l'API répond mais que les dossiers sont vides, null si elle n'a pas répondu.
      */
     private static function fetch(): ?array
     {
@@ -70,24 +76,32 @@ class CloudinaryMoments
             ));
         }, ['asset_folder', 'folder']);
 
+        $answered = false;
+
         foreach ($expressions as $expression) {
             $resources = [];
             $cursor = null;
 
             do {
-                $response = Http::withBasicAuth($c['api_key'], $c['api_secret'])
-                    ->timeout(10)
-                    ->post("https://api.cloudinary.com/v1_1/{$c['cloud_name']}/resources/search", array_filter([
+                try {
+                    $response = Http::withBasicAuth($c['api_key'], $c['api_secret'])
+                        ->timeout(10)
+                        ->post("https://api.cloudinary.com/v1_1/{$c['cloud_name']}/resources/search", array_filter([
                         'expression'  => $expression,
                         'max_results' => 500,
                         'sort_by'     => [['created_at' => 'desc']],
                         'next_cursor' => $cursor,
                     ]));
+                } catch (\Illuminate\Http\Client\ConnectionException $e) {
+                    Log::warning('Cloudinary unreachable', ['error' => $e->getMessage()]);
+                    break;
+                }
 
                 if (! $response->successful()) {
                     Log::warning('Cloudinary search failed', ['status' => $response->status(), 'body' => $response->body()]);
                     break;
                 }
+                $answered = true;
 
                 $resources = array_merge($resources, $response->json('resources', []));
                 $cursor = $response->json('next_cursor');
@@ -98,7 +112,7 @@ class CloudinaryMoments
             }
         }
 
-        return null;
+        return $answered ? [] : null;
     }
 
     private static function toItem(array $r): ?array
@@ -137,19 +151,5 @@ class CloudinaryMoments
             'full'     => $base . 'q_auto,c_limit,w_1280/' . $id . '.mp4',
             'poster'   => $base . 'so_0,f_auto,q_auto,c_limit,w_480/' . $id . '.jpg',
         ] + $size;
-    }
-
-    /**
-     * Vidéo de fond de l'écran de choix de catégorie : version Cloudinary allégée
-     * (dossier "site", ignoré par la galerie), sinon le fichier du serveur.
-     */
-    public static function backgroundVideo(): string
-    {
-        if (! self::enabled()) {
-            return asset('momentoum/azer.mp4');
-        }
-
-        return 'https://res.cloudinary.com/' . config('services.cloudinary.cloud_name')
-            . '/video/upload/q_auto:low,c_limit,w_960,du_20,ac_none/moments-bg.mp4';
     }
 }

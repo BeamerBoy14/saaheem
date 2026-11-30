@@ -58,7 +58,10 @@ return [
         'heading'   => 'Moments',
         'lead'      => 'Images & videos shoot by SAAHEEM.',
         'gallery'   => 'Galerie',
-        'empty'     => 'Aucun média pour l\'instant. Ajoute des images et vidéos dans <code>public/photos</code>, ou des clips dans <code>public/videos</code> (hors <code>bk.mp4</code>), puis recharge la page.',
+        'empty'     => 'Aucun média pour l\'instant.',
+        'oops'      => 'Oups !',
+        'error'     => 'Il y a eu une erreur, les photos et vidéos n\'ont pas pu être chargées.',
+        'retry'     => 'Réessayer',
         'back_home' => '← Retour à l\'accueil',
     ],
 

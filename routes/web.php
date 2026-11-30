@@ -54,89 +54,10 @@ Route::get('/about', function () {
 })->name('about');
 
 Route::get('/moments', function () {
-    $imageExt = ['jpg', 'jpeg', 'png', 'webp', 'gif'];
-    $videoExt = ['mp4', 'webm', 'mov'];
-    $media = collect();
-
-    $mapFile = function ($file, string $folder, string $category = 'uncategorized') use ($imageExt, $videoExt) {
-        $ext = strtolower($file->getExtension());
-
-        $url = asset($folder . '/' . $file->getFilename());
-
-        if (in_array($ext, $imageExt, true)) {
-            return [
-                'type'     => 'image',
-                'category' => $category,
-                'src'      => $url,
-                'full'     => $url,
-                'poster'   => null,
-            ];
-        }
-
-        if (in_array($ext, $videoExt, true) && strtolower($file->getFilename()) !== 'bk.mp4') {
-            return [
-                'type'     => 'video',
-                'category' => $category,
-                'src'      => $url,
-                'full'     => $url,
-                'poster'   => null,
-            ];
-        }
-
-        return null;
-    };
-
-    // Médias gérés sur Cloudinary par le propriétaire du site (Photo/…, Video/…).
-    // Les fichiers du serveur ne servent que de secours (Cloudinary non configuré ou injoignable).
-    $media = collect(\App\Support\CloudinaryMoments::media());
-
-    if ($media->isEmpty()) {
-        // Photos racine (non catégorisées)
-        $photosDir = public_path('photos');
-        if (File::isDirectory($photosDir)) {
-            $media = $media->merge(
-                collect(File::files($photosDir))
-                    ->map(fn ($f) => $mapFile($f, 'photos', 'uncategorized'))
-                    ->filter()
-            );
-        }
-
-        // Sous-dossiers photo par catégorie
-        $photoSubcats = ['fashion-week', 'concert-festival', 'brand', 'portrait', 'soiree', 'shoot', 'personal-emotions'];
-        foreach ($photoSubcats as $cat) {
-            $dir = public_path('photos/' . $cat);
-            if (File::isDirectory($dir)) {
-                $media = $media->merge(
-                    collect(File::files($dir))
-                        ->map(fn ($f) => $mapFile($f, 'photos/' . $cat, $cat))
-                        ->filter()
-                );
-            }
-        }
-
-        // Vidéos racine (non catégorisées)
-        $videosDir = public_path('videos');
-        if (File::isDirectory($videosDir)) {
-            $media = $media->merge(
-                collect(File::files($videosDir))
-                    ->map(fn ($f) => $mapFile($f, 'videos', 'uncategorized'))
-                    ->filter()
-            );
-        }
-
-        // Sous-dossiers vidéo par catégorie
-        $videoSubcats = ['artist', 'clip', 'brand', 'interview', 'aftermovie', 'life'];
-        foreach ($videoSubcats as $cat) {
-            $dir = public_path('videos/' . $cat);
-            if (File::isDirectory($dir)) {
-                $media = $media->merge(
-                    collect(File::files($dir))
-                        ->map(fn ($f) => $mapFile($f, 'videos/' . $cat, $cat))
-                        ->filter()
-                );
-            }
-        }
-    }
+    // Uniquement les médias gérés sur Cloudinary (dossiers Photo/… et Video/…).
+    // null = Cloudinary non configuré ou injoignable : la page affiche un message d'erreur.
+    $cloudinary = \App\Support\CloudinaryMoments::media();
+    $media = collect($cloudinary ?? []);
 
     // Sépare photos et vidéos, mélange chaque groupe
     $videos = $media->filter(fn ($m) => $m['type'] === 'video')->shuffle()->values();
@@ -178,6 +99,7 @@ Route::get('/moments', function () {
     return view('pages.moments', [
         'activeNav' => 'moments',
         'media'     => $result,
+        'loadError' => $cloudinary === null,
     ]);
 })->name('moments');
 
@@ -276,9 +198,8 @@ Route::post('/contact', function (\Illuminate\Http\Request $request) {
     return back()->with('contact_success', true);
 })->name('contact.send');
 
-Route::get('/stay-weird', function () {
-    return view('pages.stay-weird');
-})->name('stay-weird');
+// L'ancienne page Stay Weird renvoie vers la boutique Stay Weird (comme le lien du menu d'accueil)
+Route::redirect('/stay-weird', 'https://stayweird-fr.myshopify.com/');
 
 Route::redirect('/saaheem', '/about');
 Route::redirect('/photo', '/moments');

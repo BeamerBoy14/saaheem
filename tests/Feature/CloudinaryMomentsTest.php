@@ -28,7 +28,7 @@ class CloudinaryMomentsTest extends TestCase
         config(['services.cloudinary.api_secret' => null]);
         Http::fake();
 
-        $this->assertSame([], CloudinaryMoments::media());
+        $this->assertNull(CloudinaryMoments::media());
         Http::assertNothingSent();
     }
 
@@ -82,7 +82,7 @@ class CloudinaryMomentsTest extends TestCase
                 ['public_id' => 'ok', 'resource_type' => 'image', 'asset_folder' => 'Photo'],
             ]]);
 
-        $this->assertSame([], CloudinaryMoments::media());
+        $this->assertNull(CloudinaryMoments::media());
         $this->assertCount(1, CloudinaryMoments::media());
     }
 
@@ -108,5 +108,34 @@ class CloudinaryMomentsTest extends TestCase
             ->assertOk()
             ->assertSee('res.cloudinary.com/demo/image/upload/f_auto,q_auto,c_limit,w_800/pic', false)
             ->assertSee('data-media-cat="shoot"', false);
+    }
+
+    public function test_empty_folders_are_not_an_error(): void
+    {
+        Http::fake(['api.cloudinary.com/*' => Http::response(['resources' => []])]);
+
+        $this->assertSame([], CloudinaryMoments::media());
+    }
+
+    public function test_moments_page_shows_error_when_cloudinary_fails(): void
+    {
+        Http::fake(['api.cloudinary.com/*' => Http::response('nope', 500)]);
+
+        $this->get('/moments')
+            ->assertOk()
+            ->assertSee(__('site.moments.oops'))
+            ->assertDontSee('moments-masonry__item"', false);
+    }
+
+    public function test_moments_page_never_shows_server_files(): void
+    {
+        Http::fake(['api.cloudinary.com/*' => Http::response(['resources' => [
+            ['public_id' => 'pic', 'resource_type' => 'image', 'asset_folder' => 'Photo'],
+        ]])]);
+
+        $this->get('/moments')
+            ->assertOk()
+            ->assertDontSee(url('photos/'), false)
+            ->assertDontSee(url('videos/'), false);
     }
 }

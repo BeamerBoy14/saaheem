@@ -44,132 +44,26 @@
             line-height: 1.6;
         }
 
-        /* ── Hide nav & page content when overlay is open ── */
-        body.cat-overlay-open .page-nav,
-        body.cat-overlay-open .moments-page { visibility: hidden; }
-        body.cat-overlay-open { overflow: hidden; }
-
-        /* ── Category overlay ── */
-        .moments-cat-overlay {
-            position: fixed;
-            inset: 0;
-            z-index: 9999;
-            background: rgba(0, 0, 0, 0.88);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            padding: 2rem 1.5rem;
-            transition: opacity 0.35s ease;
-            overflow: hidden;
-        }
-        .moments-cat-overlay.is-hidden {
-            opacity: 0;
-            pointer-events: none;
-        }
-        .moments-cat-overlay__bg {
-            position: absolute;
-            inset: 0;
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            opacity: 0.55;
-            pointer-events: none;
-            z-index: 0;
-            filter: blur(4px);
-            transform: scale(1.05);
-        }
-        .moments-cat-overlay__veil {
-            position: absolute;
-            inset: 0;
-            z-index: 1;
-            background: rgba(0, 0, 0, 0.50);
-            pointer-events: none;
-        }
-
-        /* ── Steps ── */
-        .cat-step {
-            width: 100%;
-            max-width: 540px;
-            max-height: 80vh;
-            overflow-y: auto;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            position: relative;
-            z-index: 2;
-            scrollbar-width: none;
-        }
-        .cat-step::-webkit-scrollbar { display: none; }
-        .cat-step[hidden] { display: none !important; }
-
-        .moments-cat__display {
-            min-height: clamp(2.8rem, 9vw, 4.5rem);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin-bottom: clamp(0.5rem, 2vw, 1rem);
-            width: 100%;
-        }
-        .moments-cat__display-text {
-            font-family: var(--font-retro, 'Press Start 2P', monospace);
-            font-size: clamp(1.8rem, 10vw, 4rem);
-            background-image: var(--retro-chrome, linear-gradient(135deg, #fff 0%, #e4007c 50%, #fff 100%));
-            -webkit-background-clip: text;
-            background-clip: text;
-            -webkit-text-fill-color: transparent;
-            text-align: center;
-            animation: cat-pulse 1.2s ease-in-out infinite;
-            transition: opacity 0.12s ease;
-        }
-        .moments-cat__display-text.is-blank { opacity: 0; animation: none; }
-
-        .moments-cat__list {
-            list-style: none;
-            margin: 0;
-            padding: 0;
-            width: 100%;
-        }
-        .moments-cat__item {
-            font-family: var(--font-retro, 'Press Start 2P', monospace);
-            font-size: clamp(0.9rem, 3.8vw, 1.3rem);
-            padding: clamp(0.65rem, 2vw, 0.9rem) 1.25rem;
-            display: flex;
-            align-items: center;
-            justify-content: flex-start;
-            gap: 0.75rem;
-            color: rgba(255, 255, 255, 0.45);
-            cursor: pointer;
-            user-select: none;
-            -webkit-user-select: none;
-            border-radius: 6px;
-            transition: color 0.15s ease;
-            text-align: left;
-        }
-        .moments-cat__item::before { content: '▶'; font-size: 0.8rem; color: var(--magenta); opacity: 0; transition: opacity 0.15s; flex-shrink: 0; }
-        .moments-cat__item::after  { display: none; }
-        .moments-cat__item.is-highlighted,
-        .moments-cat__item:hover { color: #fff; animation: cat-pulse 1.2s ease-in-out infinite; }
-        .moments-cat__item.is-highlighted::before,
-        .moments-cat__item:hover::before,
-        .moments-cat__item.is-highlighted::after,
-        .moments-cat__item:hover::after { opacity: 1; }
-
-        @keyframes cat-pulse {
-            0%, 100% { opacity: 1; filter: drop-shadow(0 0 6px rgba(228, 0, 124, 0.6)); }
-            50%       { opacity: 0.55; filter: drop-shadow(0 0 2px rgba(228, 0, 124, 0.2)); }
-        }
-
         /* ── Filter bar ── */
+        /* Ligne 1 : type (Pinterest mode / Images / Vidéos) ; ligne 2 : catégories du type choisi */
         .moments-filter-bar {
-            display: none;
-            justify-content: center;
-            gap: 0.6rem;
-            flex-wrap: wrap;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.7rem;
             margin: 0 auto clamp(1.5rem, 4vw, 2.5rem);
             padding: 0 1rem;
         }
-        .moments-filter-bar.is-visible { display: flex; }
+        .moments-filter-row {
+            display: flex;
+            justify-content: center;
+            gap: 0.6rem;
+            flex-wrap: wrap;
+        }
+        .moments-filter-row--types .moments-filter-btn {
+            font-size: clamp(0.62rem, 2.2vw, 0.8rem);
+            padding: 0.7rem 1.4rem;
+        }
         .moments-filter-btn {
             font-family: var(--font-retro, 'Press Start 2P', monospace);
             font-size: clamp(0.55rem, 2vw, 0.72rem);
@@ -189,8 +83,6 @@
         }
 
         /* ── Gallery ── */
-        .moments-gallery-wrap { display: none; }
-        .moments-gallery-wrap.is-visible { display: block; }
 
         .moments-section { width: min(1720px, calc(100% - 1.25rem)); margin: 0 auto; }
         .moments-masonry { columns: 5; column-gap: 1rem; }
@@ -236,6 +128,58 @@
         }
         .moments-page__empty a { color: var(--magenta); font-weight: 700; }
         .moments-masonry__item { cursor: pointer; }
+
+        /* ── Galerie sur fond blanc (la lightbox reste sombre) ── */
+        body.page-moments { background: #fff; }
+        .moments-page.dark-page__surface { background: #fff; }
+        .moments-page__kicker {
+            background-image: none;
+            color: var(--magenta);
+            -webkit-text-fill-color: var(--magenta);
+        }
+        .moments-page__title {
+            background-image: none;
+            color: #111;
+            -webkit-text-fill-color: #111;
+        }
+        .moments-page__lead { color: rgba(0, 0, 0, 0.55); }
+        .moments-filter-btn {
+            border-color: rgba(0, 0, 0, 0.15);
+            color: rgba(0, 0, 0, 0.55);
+        }
+        .moments-filter-row--types .moments-filter-btn {
+            border-color: #111;
+            color: #111;
+        }
+        .moments-filter-btn.is-active,
+        .moments-filter-btn:hover {
+            color: #fff;
+            border-color: var(--magenta);
+            background: var(--magenta);
+        }
+        .moments-masonry__item {
+            background: #f1f1f1;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+        }
+        @media (hover: hover) {
+            .moments-masonry__item:hover {
+                box-shadow:
+                    0 14px 32px rgba(0, 0, 0, 0.14),
+                    0 0 0 1px rgba(228, 0, 124, 0.35);
+            }
+        }
+        .moments-page__empty { color: rgba(0, 0, 0, 0.55); }
+        .moments-page__oops {
+            margin: 0 0 0.75rem;
+            font-family: var(--font-retro, 'Press Start 2P', monospace);
+            font-size: clamp(1.4rem, 6vw, 2.4rem);
+            color: var(--magenta);
+            text-shadow: 3px 0 #00e5ff;
+        }
+        /* Sur mobile, laisser la place aux boutons Retour / Menu fixés en haut */
+        @media (max-width: 640px) {
+            .moments-page { padding-top: 72px; }
+        }
 
         /* ── Media lightbox ── */
         .media-lightbox {
@@ -329,12 +273,170 @@
             display: flex;
             align-items: center;
         }
+        /* ── Chargement du grand format : miniature glitchée ~1 s, puis apparition ── */
+        .lb-stage {
+            position: relative;
+            display: inline-block;
+            line-height: 0;
+            border-radius: 10px;
+            overflow: hidden;
+            background: #000;
+        }
+        .lb-stage__blank { width: min(640px, 80vw); aspect-ratio: 16 / 9; }
+        .lb-stage.is-loading > img {
+            filter: blur(6px) saturate(1.8) contrast(1.25) brightness(0.65);
+            transform: scale(1.04);
+        }
+        .lb-stage__fx {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            line-height: 1;
+        }
+        /* Teinte magenta + scanlines qui défilent */
+        .lb-stage__fx::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background:
+                repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.4) 0 2px, transparent 2px 4px),
+                linear-gradient(135deg, rgba(228, 0, 124, 0.45), rgba(0, 229, 255, 0.18));
+            mix-blend-mode: hard-light;
+            animation: lb-scan 0.5s linear infinite;
+        }
+        /* Bandes de glitch */
+        .lb-stage__bar {
+            position: absolute;
+            left: -10%;
+            width: 120%;
+            height: 7%;
+            background: rgba(228, 0, 124, 0.75);
+            mix-blend-mode: screen;
+            animation: lb-slice 0.9s steps(1) infinite;
+        }
+        .lb-stage__bar:nth-child(2) { background: rgba(0, 229, 255, 0.55); animation-duration: 0.7s; animation-delay: -0.3s; }
+        .lb-stage__bar:nth-child(3) { height: 3%; background: rgba(255, 255, 255, 0.6); animation-duration: 0.55s; animation-delay: -0.15s; }
+        .lb-stage__hud {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            font-family: var(--font-retro, 'Press Start 2P', monospace);
+            color: #fff;
+            text-shadow: 2px 0 var(--magenta), -2px 0 #00e5ff;
+        }
+        .lb-stage__label {
+            font-size: clamp(12px, 2.4vw, 18px);
+            letter-spacing: 0.2em;
+            animation: lb-blink 0.25s steps(2) infinite;
+        }
+        .lb-stage__progress {
+            width: min(220px, 60%);
+            height: 12px;
+            padding: 2px;
+            border: 2px solid #fff;
+            box-shadow: 0 0 12px rgba(228, 0, 124, 0.8);
+        }
+        .lb-stage__progress i {
+            display: block;
+            height: 100%;
+            width: 0;
+            background: var(--magenta);
+            animation: lb-fill 1s steps(10) forwards;
+        }
+        /* Apparition du grand format : tranches décalées + séparation RVB */
+        .lb-stage.is-revealed > img,
+        .lb-stage.is-revealed > video { animation: lb-glitch-in 0.45s steps(1) both; }
+
+        @keyframes lb-scan { to { background-position: 0 4px, 0 0; } }
+        @keyframes lb-fill { to { width: 100%; } }
+        @keyframes lb-blink { 50% { opacity: 0.35; } }
+        @keyframes lb-slice {
+            0%   { top: 12%; transform: translateX(-6%); }
+            20%  { top: 64%; transform: translateX(5%); }
+            40%  { top: 31%; transform: translateX(-3%); }
+            60%  { top: 83%; transform: translateX(7%); }
+            80%  { top: 47%; transform: translateX(-8%); }
+            100% { top: 12%; transform: translateX(-6%); }
+        }
+        @keyframes lb-glitch-in {
+            0%   { clip-path: inset(0 0 72% 0); transform: translateX(-12px); filter: drop-shadow(6px 0 #ff00a8) drop-shadow(-6px 0 #00e5ff); }
+            20%  { clip-path: inset(38% 0 22% 0); transform: translateX(10px); filter: drop-shadow(-5px 0 #ff00a8) drop-shadow(5px 0 #00e5ff); }
+            40%  { clip-path: inset(10% 0 48% 0); transform: translateX(-6px); filter: drop-shadow(4px 0 #ff00a8) drop-shadow(-4px 0 #00e5ff); }
+            60%  { clip-path: inset(0); transform: translateX(4px); filter: drop-shadow(2px 0 #ff00a8) drop-shadow(-2px 0 #00e5ff); }
+            80%  { clip-path: inset(0); transform: translateX(-2px); filter: none; }
+            100% { clip-path: inset(0); transform: none; filter: none; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .lb-stage__fx, .lb-stage__fx::before, .lb-stage__bar, .lb-stage__label, .lb-stage__progress i,
+            .lb-stage.is-revealed > img, .lb-stage.is-revealed > video { animation: none; }
+            .lb-stage__progress i { width: 100%; }
+        }
+
+        /* ── Photos : flash, viseur, puis la photo se « développe » en pixels (~1 s) ── */
+        .lb-photo {
+            position: relative;
+            display: inline-block;
+            line-height: 0;
+            border-radius: 10px;
+            overflow: hidden;
+            background: #000;
+        }
+        .media-lightbox__media-wrap canvas {
+            max-width: 100%;
+            max-height: 65vh;
+            display: block;
+            image-rendering: pixelated;
+        }
+        .lb-photo__flash {
+            position: absolute;
+            inset: 0;
+            background: #fff;
+            pointer-events: none;
+            animation: lb-flash 0.4s ease-out forwards;
+        }
+        .lb-photo__corner {
+            position: absolute;
+            width: 14%;
+            max-width: 56px;
+            aspect-ratio: 1;
+            border: 0 solid var(--magenta);
+            filter: drop-shadow(0 0 6px rgba(228, 0, 124, 0.8));
+            pointer-events: none;
+            animation: lb-aim 0.3s steps(3) both;
+            transition: opacity 0.3s;
+        }
+        .lb-photo__corner--tl { top: 12px; left: 12px; border-top-width: 4px; border-left-width: 4px; }
+        .lb-photo__corner--tr { top: 12px; right: 12px; border-top-width: 4px; border-right-width: 4px; }
+        .lb-photo__corner--bl { bottom: 12px; left: 12px; border-bottom-width: 4px; border-left-width: 4px; }
+        .lb-photo__corner--br { bottom: 12px; right: 12px; border-bottom-width: 4px; border-right-width: 4px; }
+        .lb-photo.is-developed .lb-photo__corner { opacity: 0; }
+        .lb-photo.is-developed > img { animation: lb-develop 0.45s ease-out both; }
+
+        @keyframes lb-flash { from { opacity: 0.95; } to { opacity: 0; } }
+        @keyframes lb-aim {
+            from { transform: scale(1.8); opacity: 0; }
+            to   { transform: none; opacity: 1; }
+        }
+        @keyframes lb-develop {
+            from { filter: contrast(1.35) saturate(1.6) brightness(1.15); }
+            to   { filter: none; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .lb-photo__flash { display: none; }
+            .lb-photo__corner, .lb-photo.is-developed > img { animation: none; }
+        }
+
         @media (max-width: 640px) {
             .media-lightbox { padding: 1rem 0.75rem; }
             .media-lightbox__inner { gap: 1rem; }
             .media-lightbox__media-wrap { max-height: 50vh; }
             .media-lightbox__media-wrap img,
-            .media-lightbox__media-wrap video { max-height: 50vh; }
+            .media-lightbox__media-wrap video,
+            .media-lightbox__media-wrap canvas { max-height: 50vh; }
         }
     </style>
 @endpush
@@ -355,36 +457,6 @@
                     <dd id="lb-lieu">—</dd>
                 </dl>
             </div>
-        </div>
-    </div>
-
-    {{-- ── Category overlay ── --}}
-    <div class="moments-cat-overlay" id="moments-cat-overlay" role="dialog" aria-modal="true" aria-label="Choisir une catégorie">
-        <video class="moments-cat-overlay__bg" autoplay muted loop playsinline preload="auto" aria-hidden="true">
-            <source src="{{ \App\Support\CloudinaryMoments::backgroundVideo() }}" type="video/mp4">
-        </video>
-        <div class="moments-cat-overlay__veil"></div>
-
-        {{-- Étape 1 : type --}}
-        <div id="cat-step-1" class="cat-step">
-            <div class="moments-cat__display">
-                <span class="moments-cat__display-text is-blank" id="cat-display-1">&nbsp;</span>
-            </div>
-            <ul class="moments-cat__list">
-                <li class="moments-cat__item" data-action="all"   data-label="Pinterest mode">Pinterest mode</li>
-                <li class="moments-cat__item" data-action="image" data-label="Photo">Photo</li>
-                <li class="moments-cat__item" data-action="video" data-label="Vidéo">Vidéo</li>
-            </ul>
-            <button id="cat-home-btn" style="margin-top:1.2rem;align-self:center;background:none;border:1px solid rgba(255,255,255,0.2);border-radius:999px;cursor:pointer;font-family:var(--font-retro,'Press Start 2P',monospace);font-size:clamp(0.45rem,1.6vw,0.6rem);color:rgba(255,255,255,0.45);padding:0.55rem 1.2rem;position:relative;z-index:2;transition:color 0.15s,border-color 0.15s;" onmouseover="this.style.color='#fff';this.style.borderColor='var(--magenta)'" onmouseout="this.style.color='rgba(255,255,255,0.45)';this.style.borderColor='rgba(255,255,255,0.2)'">◀ Retour</button>
-        </div>
-
-        {{-- Étape 2 : sous-catégories (peuplée dynamiquement) --}}
-        <div id="cat-step-2" class="cat-step" hidden>
-            <div class="moments-cat__display">
-                <span class="moments-cat__display-text is-blank" id="cat-display-2">&nbsp;</span>
-            </div>
-            <ul class="moments-cat__list" id="cat-sublist"></ul>
-            <button id="cat-back-btn" style="margin-top:1.2rem;align-self:center;background:none;border:1px solid rgba(255,255,255,0.2);border-radius:999px;cursor:pointer;font-family:var(--font-retro,'Press Start 2P',monospace);font-size:clamp(0.45rem,1.6vw,0.6rem);color:rgba(255,255,255,0.45);padding:0.55rem 1.2rem;position:relative;z-index:2;transition:color 0.15s,border-color 0.15s;" onmouseover="this.style.color='#fff';this.style.borderColor='var(--magenta)'" onmouseout="this.style.color='rgba(255,255,255,0.45)';this.style.borderColor='rgba(255,255,255,0.2)'">◀ Retour</button>
         </div>
     </div>
 
@@ -431,9 +503,15 @@
                     </div>
                 </section>
             </div>
+        @elseif ($loadError ?? false)
+            <div class="moments-page__empty moments-page__error wrap" role="alert">
+                <p class="moments-page__oops">{{ __('site.moments.oops') }}</p>
+                <p>{{ __('site.moments.error') }}</p>
+                <p style="margin-top:1.5rem"><a href="{{ route('moments') }}">{{ __('site.moments.retry') }}</a></p>
+            </div>
         @else
             <div class="moments-page__empty wrap">
-                <p>{!! __('site.moments.empty') !!}</p>
+                <p>{{ __('site.moments.empty') }}</p>
                 <p style="margin-top:1rem"><a href="{{ route('home') }}">{{ __('site.moments.back_home') }}</a></p>
             </div>
         @endif
@@ -443,18 +521,14 @@
 @push('scripts')
     <script>
     (function () {
-        document.body.classList.add('cat-overlay-open');
+        var filterBar = document.getElementById('moments-filter-bar');
+        var allItems  = document.querySelectorAll('.moments-masonry__item');
 
-        var overlay     = document.getElementById('moments-cat-overlay');
-        var step1       = document.getElementById('cat-step-1');
-        var step2       = document.getElementById('cat-step-2');
-        var display1    = document.getElementById('cat-display-1');
-        var display2    = document.getElementById('cat-display-2');
-        var sublist     = document.getElementById('cat-sublist');
-        var filterBar   = document.getElementById('moments-filter-bar');
-        var galleryWrap = document.getElementById('moments-gallery-wrap');
-        var allItems    = document.querySelectorAll('.moments-masonry__item');
-
+        var types = [
+            { label: 'Pinterest mode', slug: 'all' },
+            { label: 'Images',         slug: 'image' },
+            { label: 'Vidéos',         slug: 'video' },
+        ];
         var subcats = {
             image: [
                 { label: 'Tout',               slug: 'all' },
@@ -487,98 +561,33 @@
             });
         }
 
-        function buildFilterBar(type, cat) {
-            filterBar.innerHTML = '';
-            if (type === 'all') return;
-            subcats[type].forEach(function (sc) {
+        function makeRow(modifier, entries, onClick, activeSlug) {
+            var row = document.createElement('div');
+            row.className = 'moments-filter-row moments-filter-row--' + modifier;
+            entries.forEach(function (entry) {
                 var btn = document.createElement('button');
-                btn.className = 'moments-filter-btn' + (sc.slug === cat ? ' is-active' : '');
-                btn.textContent = sc.label;
-                btn.addEventListener('click', function () {
-                    applyFilter(type, sc.slug);
-                    buildFilterBar(type, sc.slug);
-                });
-                filterBar.appendChild(btn);
+                btn.type = 'button';
+                btn.className = 'moments-filter-btn' + (entry.slug === activeSlug ? ' is-active' : '');
+                btn.textContent = entry.label;
+                btn.addEventListener('click', function () { onClick(entry.slug); });
+                row.appendChild(btn);
             });
+            return row;
         }
 
-        function openGallery(type, cat) {
-            overlay.classList.add('is-hidden');
-            document.body.classList.remove('cat-overlay-open');
-            filterBar.classList.add('is-visible');
-            galleryWrap.classList.add('is-visible');
+        // Ligne 1 : les autres types que celui affiché ; ligne 2 : les catégories du type affiché
+        function show(type, cat) {
             applyFilter(type, cat);
-            buildFilterBar(type, cat);
-            initVideoObservers();
-        }
-
-        /* ── GMS binder ── */
-        function bindItems(items, display, onSelect) {
-            items.forEach(function (item) {
-                item.addEventListener('mouseenter', function () {
-                    display.textContent = item.dataset.label;
-                    display.classList.remove('is-blank');
-                });
-                item.addEventListener('mouseleave', function () {
-                    display.classList.add('is-blank');
-                });
-                item.addEventListener('click', function () {
-                    items.forEach(function (i) { i.classList.remove('is-highlighted'); });
-                    item.classList.add('is-highlighted');
-                    onSelect(item);
-                });
-                item.addEventListener('touchstart', function (e) {
-                    e.preventDefault();
-                    items.forEach(function (i) { i.classList.remove('is-highlighted'); });
-                    item.classList.add('is-highlighted');
-                    display.textContent = item.dataset.label;
-                    display.classList.remove('is-blank');
-                    onSelect(item);
-                }, { passive: false });
-            });
-        }
-
-        /* ── Home button (step 1) ── */
-        document.getElementById('cat-home-btn').addEventListener('click', function () {
-            if (window.history.length > 1) { window.history.back(); }
-            else { window.location.href = '{{ route('home') }}'; }
-        });
-
-        /* ── Back button (step 2 → step 1) ── */
-        document.getElementById('cat-back-btn').addEventListener('click', function () {
-            step2.hidden = true;
-            step1.hidden = false;
-            display1.textContent = ' ';
-            display1.classList.add('is-blank');
-            step1.querySelectorAll('.moments-cat__item').forEach(function (i) { i.classList.remove('is-highlighted'); });
-        });
-
-        /* ── Step 1 ── */
-        bindItems(step1.querySelectorAll('.moments-cat__item'), display1, function (item) {
-            var action = item.dataset.action;
-            if (action === 'all') {
-                openGallery('all', 'all');
-                return;
+            filterBar.innerHTML = '';
+            filterBar.appendChild(makeRow(
+                'types',
+                types.filter(function (t) { return t.slug !== type; }),
+                function (slug) { show(slug, 'all'); }
+            ));
+            if (type !== 'all') {
+                filterBar.appendChild(makeRow('cats', subcats[type], function (slug) { show(type, slug); }, cat));
             }
-            /* build step 2 */
-            sublist.innerHTML = '';
-            subcats[action].forEach(function (sc) {
-                var li = document.createElement('li');
-                li.className = 'moments-cat__item';
-                li.dataset.label = sc.label;
-                li.dataset.slug  = sc.slug;
-                li.textContent   = sc.label;
-                sublist.appendChild(li);
-            });
-            step1.hidden = true;
-            step2.hidden = false;
-            display2.textContent = ' ';
-            display2.classList.add('is-blank');
-
-            bindItems(sublist.querySelectorAll('.moments-cat__item'), display2, function (sub) {
-                openGallery(action, sub.dataset.slug);
-            });
-        });
+        }
 
         /* ── Video observers ── */
         var videoObserversReady = false;
@@ -600,6 +609,10 @@
                 }, { rootMargin: '200px 0px', threshold: 0.01 }).observe(video);
             });
         }
+
+        // Pas de filtres quand la galerie est vide ou en erreur
+        if (allItems.length) show('all', 'all');
+        initVideoObservers();
     })();
 
     /* ── Media lightbox ── */
@@ -611,39 +624,162 @@
         var lbDate    = document.getElementById('lb-date');
         var lbLieu    = document.getElementById('lb-lieu');
 
+        var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var openId = 0; // invalide les chargements d'un média refermé entre-temps
+
         function openLightbox(item) {
+            var id = ++openId;
             lbWrap.innerHTML = '';
             lbDesc.textContent = '—';
             lbDate.textContent = '—';
             lbLieu.textContent = '—';
 
             var isVideo = item.classList.contains('moments-masonry__item--video');
+            var gridMedia = item.querySelector(isVideo ? 'video' : 'img');
             // Version grand format (Cloudinary) si dispo, sinon le média de la grille
-            var src = item.dataset.full || (isVideo
-                ? item.querySelector('video').src
-                : item.querySelector('img').src);
-
-            if (isVideo) {
-                var v = document.createElement('video');
-                v.src = src;
-                v.controls = true;
-                v.autoplay = true;
-                v.muted = false;
-                v.playsInline = true;
-                lbWrap.appendChild(v);
-            } else {
-                var img = document.createElement('img');
-                img.src = src;
-                img.alt = '';
-                lbWrap.appendChild(img);
+            var src = item.dataset.full || gridMedia.getAttribute('src') || gridMedia.dataset.src;
+            // Photo dont la miniature est déjà chargée : animation « développement » en pixels
+            if (!isVideo && gridMedia.complete && gridMedia.naturalWidth) {
+                openPhoto(id, gridMedia, src);
+                showLightbox();
+                return;
             }
 
+            // Vidéo (ou photo pas encore chargée) : miniature glitchée pendant le chargement
+            var thumb = isVideo ? gridMedia.getAttribute('poster') : (gridMedia.currentSrc || gridMedia.src);
+
+            var stage = document.createElement('div');
+            stage.className = 'lb-stage is-loading';
+            var holder;
+            if (thumb) {
+                holder = document.createElement('img');
+                holder.src = thumb;
+                holder.alt = '';
+            } else {
+                holder = document.createElement('div');
+                holder.className = 'lb-stage__blank';
+            }
+            var fx = document.createElement('div');
+            fx.className = 'lb-stage__fx';
+            fx.innerHTML = '<span class="lb-stage__bar"></span><span class="lb-stage__bar"></span><span class="lb-stage__bar"></span>'
+                + '<div class="lb-stage__hud"><span class="lb-stage__label">LOADING</span>'
+                + '<span class="lb-stage__progress"><i></i></span></div>';
+            stage.appendChild(holder);
+            stage.appendChild(fx);
+            lbWrap.appendChild(stage);
+
+            // Au moins ~1 s d'animation, et jusqu'à ce que le grand format soit prêt
+            var minDelay = new Promise(function (r) { setTimeout(r, reduceMotion ? 0 : 1000); });
+            var full, ready;
+            if (isVideo) {
+                full = document.createElement('video');
+                full.controls = true;
+                full.playsInline = true;
+                full.preload = 'auto';
+                ready = new Promise(function (r) {
+                    full.addEventListener('loadeddata', r, { once: true });
+                    full.addEventListener('error', r, { once: true });
+                    setTimeout(r, 6000);
+                });
+                full.src = src;
+            } else {
+                ready = new Promise(function (r) {
+                    var pre = new Image();
+                    pre.onload = pre.onerror = r;
+                    pre.src = src;
+                });
+            }
+
+            Promise.all([minDelay, ready]).then(function () {
+                if (id !== openId) return;
+                if (isVideo) {
+                    stage.replaceChild(full, holder);
+                    // Son activé si le navigateur l'autorise, sinon lecture muette (le son reste dans les contrôles)
+                    full.play().catch(function () { full.muted = true; full.play().catch(function () {}); });
+                } else if (thumb) {
+                    holder.src = src;
+                } else {
+                    var img = document.createElement('img');
+                    img.src = src;
+                    img.alt = '';
+                    stage.replaceChild(img, holder);
+                }
+                stage.classList.remove('is-loading');
+                stage.classList.add('is-revealed');
+                fx.remove();
+            });
+
+            showLightbox();
+        }
+
+        function showLightbox() {
             lb.hidden = false;
             document.body.style.overflow = 'hidden';
             requestAnimationFrame(function () { lb.classList.add('is-open'); });
         }
 
+        // Flash + viseur, la miniature passe de gros pixels à nette en ~1 s, puis le grand format la remplace
+        function openPhoto(id, thumbImg, src) {
+            var W = thumbImg.naturalWidth;
+            var H = thumbImg.naturalHeight;
+
+            var stage = document.createElement('div');
+            stage.className = 'lb-photo';
+            var canvas = document.createElement('canvas');
+            canvas.width = W;
+            canvas.height = H;
+            var ctx = canvas.getContext('2d');
+            var tiny = document.createElement('canvas');
+            var tctx = tiny.getContext('2d');
+            stage.appendChild(canvas);
+            stage.insertAdjacentHTML('beforeend',
+                '<span class="lb-photo__corner lb-photo__corner--tl"></span><span class="lb-photo__corner lb-photo__corner--tr"></span>'
+                + '<span class="lb-photo__corner lb-photo__corner--bl"></span><span class="lb-photo__corner lb-photo__corner--br"></span>'
+                + '<span class="lb-photo__flash"></span>');
+            lbWrap.appendChild(stage);
+
+            // blocks = nombre de pixels en largeur ; 0 = image nette
+            function draw(blocks) {
+                if (!blocks) {
+                    ctx.imageSmoothingEnabled = true;
+                    ctx.drawImage(thumbImg, 0, 0, W, H);
+                    return;
+                }
+                var w = blocks;
+                var h = Math.max(1, Math.round(blocks * H / W));
+                tiny.width = w;
+                tiny.height = h;
+                tctx.drawImage(thumbImg, 0, 0, w, h);
+                ctx.imageSmoothingEnabled = false;
+                ctx.drawImage(tiny, 0, 0, w, h, 0, 0, W, H);
+            }
+
+            var steps = reduceMotion ? [0] : [6, 12, 24, 48, 96, 0];
+            steps.forEach(function (blocks, i) {
+                setTimeout(function () { if (id === openId) draw(blocks); }, i * 170);
+            });
+
+            var minDelay = new Promise(function (r) { setTimeout(r, reduceMotion ? 0 : 1000); });
+            var ready = new Promise(function (r) {
+                var pre = new Image();
+                pre.onload = pre.onerror = r;
+                pre.src = src;
+            });
+            Promise.all([minDelay, ready]).then(function () {
+                if (id !== openId) return;
+                var img = document.createElement('img');
+                img.src = src;
+                img.alt = '';
+                stage.replaceChild(img, canvas);
+                stage.classList.add('is-developed');
+                setTimeout(function () {
+                    stage.querySelectorAll('.lb-photo__corner, .lb-photo__flash').forEach(function (el) { el.remove(); });
+                }, 400);
+            });
+        }
+
         function closeLightbox() {
+            openId++;
             lb.classList.remove('is-open');
             document.body.style.overflow = '';
             setTimeout(function () {

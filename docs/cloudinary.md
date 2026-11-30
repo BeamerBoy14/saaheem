@@ -4,7 +4,8 @@ La page Photo / Video (`/moments`) affiche automatiquement tout ce qui est dépo
 `Photo` et `Video` du compte Cloudinary. Pas besoin de toucher au code ni de redéployer : un fichier ajouté
 apparaît sur le site en **10 minutes maximum** (le site garde la liste en cache 10 minutes).
 
-Les photos et vidéos déjà présentes sur le serveur restent affichées en plus.
+La page n'affiche **que** Cloudinary. Si Cloudinary ne répond pas, elle affiche « Oups ! Il y a eu une erreur »
+avec un bouton pour réessayer.
 
 ---
 
@@ -43,7 +44,7 @@ du dossier `/docker/saaheem`, puis relancer :
 cd /docker/saaheem && docker compose up -d
 ```
 
-Tant que ces variables sont vides, la page fonctionne comme avant (fichiers du serveur uniquement).
+Tant que ces variables sont vides, la page affiche le message d'erreur.
 
 ---
 
